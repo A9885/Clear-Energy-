@@ -1,11 +1,14 @@
 {
   "compilerOptions": {
+    "ignoreDeprecations": "6.0",
     "strict": true,
     "jsx": "react-native",
     "moduleResolution": "bundler",
     "target": "ES2022",
     "module": "ESNext",
-    "lib": ["ES2022"],
+    "lib": [
+      "ES2022"
+    ],
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true,
@@ -18,8 +21,12 @@
     "noFallthroughCasesInSwitch": true,
     "baseUrl": ".",
     "paths": {
-      "@clear-energy/shared": ["packages/shared/src"],
-      "@clear-energy/shared/*": ["packages/shared/src/*"]
+      "@clear-energy/shared": [
+        "packages/shared/src"
+      ],
+      "@clear-energy/shared/*": [
+        "packages/shared/src/*"
+      ]
     }
   },
   "exclude": [
@@ -27,5 +34,6 @@
     "dist",
     "**/node_modules",
     "**/.expo"
-  ]
+  ],
+  "extends": "expo/tsconfig.base"
 }

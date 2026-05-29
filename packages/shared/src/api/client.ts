@@ -1,4 +1,6 @@
-const BASE_URL = 'http://localhost:4000';
+// Use LAN IP so Expo Go on physical devices can reach json-server.
+// Change this to your machine's IP if different.
+const BASE_URL = 'http://192.168.1.6:4000';
 
 function generateIdempotencyKey(): string {
   return `${Date.now()}-${Math.random().toString(36).substring(2, 10)}`;
