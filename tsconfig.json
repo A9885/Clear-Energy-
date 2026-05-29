@@ -1,6 +1,5 @@
 {
   "compilerOptions": {
-    "ignoreDeprecations": "6.0",
     "strict": true,
     "jsx": "react-native",
     "moduleResolution": "bundler",
@@ -18,16 +17,7 @@
     "resolveJsonModule": true,
     "forceConsistentCasingInFileNames": true,
     "noUncheckedIndexedAccess": true,
-    "noFallthroughCasesInSwitch": true,
-    "baseUrl": ".",
-    "paths": {
-      "@clear-energy/shared": [
-        "packages/shared/src"
-      ],
-      "@clear-energy/shared/*": [
-        "packages/shared/src/*"
-      ]
-    }
+    "noFallthroughCasesInSwitch": true
   },
   "exclude": [
     "node_modules",
