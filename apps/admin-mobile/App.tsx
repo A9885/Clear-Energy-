@@ -16,7 +16,7 @@ export default function App() {
           <Stack.Screen
             name="PendingActions"
             component={PendingActionsScreen}
-            options={{ title: 'Pending Actions' }}
+            options={{ headerShown: false }}
           />
         </Stack.Navigator>
       </NavigationContainer>

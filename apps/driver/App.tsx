@@ -16,7 +16,7 @@ export default function App() {
           <Stack.Screen
             name="TodaysTrip"
             component={TodaysTripScreen}
-            options={{ title: "Today's Trip" }}
+            options={{ headerShown: false }}
           />
         </Stack.Navigator>
       </NavigationContainer>
