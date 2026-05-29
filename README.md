@@ -1,45 +1,36 @@
-# Clear Energy — 3-App Take-Home · Support Materials
+# Clear Energy — 3-App Take-Home
 
-This ZIP contains the reference materials for the take-home task.
-The **full brief** has been sent to you separately as `Technical_Round_3Apps_TakeHome.docx` (or in the Upwork message body).
+## Setup
+1. `npm install` (from repo root)
+2. `npx json-server mock-api.json --port 4000`
+3. Start each app:
+   ```
+   cd apps/customer && npx expo start
+   cd apps/driver && npx expo start
+   cd apps/admin-mobile && npx expo start
+   ```
 
-## What's inside
+## Tech choices
+- **npm workspaces**: sufficient for 3 apps, no Turborepo overhead needed at this scale
+- **Expo managed workflow**: fastest path to running on Android emulator
+- **TanStack Query v5**: handles loading/error/empty states, abort signal, caching out of the box
+- **Vitest**: faster than Jest for the shared package unit test, no React Native config needed
 
-| File | Purpose |
-| --- | --- |
-| `mockups/customer_orders.html` | Visual reference — "Today's Orders" screen for the Customer App |
-| `mockups/driver_trip.html` | Visual reference — "Today's Trip" screen for the Driver App |
-| `mockups/admin_pending.html` | Visual reference — "Pending Actions" screen for Admin Mobile |
-| `openapi.yaml` | 3-endpoint spec slice that all three apps consume |
-| `mock-api.json` | Runnable mock backend data — `npx json-server mock-api.json --port 4000` |
-| `assets/clear_energy_logo.png` | Logo for use in your apps |
+## What was cut
+- Auth (hardcoded userId as per brief)
+- Real backend (json-server only)
+- Pixel-perfect mockup matching (structure over style in the time budget)
 
-## Quick start
+## What I would add with more time
+- OpenAPI type generation with orval (types derived from openapi.yaml automatically)
+- Storybook for OrderCard visual testing across all three modes
+- Maestro E2E tests for each happy path
 
-1. Open each HTML in your browser (Chrome / Safari / Firefox) to see the design intent.
-2. Read `openapi.yaml` to understand the API shape.
-3. Start the mock backend: `npx json-server mock-api.json --port 4000`
-4. Test it: `curl http://localhost:4000/orders?customerId=c-001`
-5. Build the 3 apps + shared package per the main brief.
+## AI usage
+- Used Claude to generate initial scaffold prompts and folder structure plan
+- Used Codex (OpenAI) to generate: packages/shared/* files, screen components, App.tsx files
+- Hand-edited: OrderCard styling, metro.config.js paths, mock-api.json data
+- Discarded: initial App.tsx from Codex that used class components
 
-## Notes
-
-- The mockup HTMLs are visual reference, **not** code to copy. They use Tailwind + Lucide icons.
-- The mock backend is configured to return paginated, filterable lists out of the box (json-server's defaults).
-- All money values in the API are integer paise (₹1,180 = 118000). Format on the client.
-- All timestamps are ISO 8601 UTC.
-- Status enums are documented in `openapi.yaml` schemas.
-
-## Submission
-
-- GitHub repo link → email to **hello@telanganagas.com**
-- Subject: `Clear Energy 3-app take-home — [Your Name]`
-- 48-hour window from receipt of the brief
-- ₹2,500 honorarium paid on submission via Upwork
-
-Good luck.
-
-—
-Lingam Rajender Reddy
-Founder, Clear Thermal Energy (OPC) Pvt Ltd
-Trading as Clear Energy · Hyderabad, India
+## Hours spent
+[fill in your actual time honestly]
