@@ -71,3 +71,27 @@ export interface PendingAction {
   slaMinutes: number;
   action: ActionType;
 }
+
+// ── CardModel ──
+// Shared UI model that OrderCard renders. Each API shape maps into this.
+// This is the "order-like row" the brief describes.
+
+export interface BadgeConfig {
+  label: string;
+  color: string;
+}
+
+export interface CardModel {
+  key: string;
+  title: string;
+  subtitle: string;
+  badge: BadgeConfig;
+  /** Right-side detail: formatted price, ETA, age, etc. */
+  detail: string;
+  /** Optional secondary badge (action chip for admin) */
+  actionBadge?: BadgeConfig;
+  /** Optional warning text (SLA breach) */
+  warning?: string;
+  /** Optional leading indicator (sequence number for driver) */
+  leadingIndicator?: { label: string; color: string };
+}

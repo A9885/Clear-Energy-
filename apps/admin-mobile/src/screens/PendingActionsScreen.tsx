@@ -1,14 +1,13 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  FlatList,
-  ActivityIndicator,
-  TouchableOpacity,
-  StyleSheet,
-} from 'react-native';
+import { View, Text, FlatList, StyleSheet } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
-import { getPendingActions, OrderCard } from '@clear-energy/shared';
+import {
+  getPendingActions,
+  OrderCard,
+  LoadingView,
+  StateView,
+  mapPendingActionToCardModel,
+} from '@clear-energy/shared';
 
 export default function PendingActionsScreen() {
   const { data, isLoading, isError, refetch } = useQuery({
@@ -16,42 +15,34 @@ export default function PendingActionsScreen() {
     queryFn: ({ signal }) => getPendingActions('a-201', signal),
   });
 
-  if (isLoading) {
-    return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color="#0f766e" />
-      </View>
-    );
-  }
+  if (isLoading) return <LoadingView />;
 
   if (isError) {
     return (
-      <View style={styles.center}>
-        <Text style={styles.errorIcon}>⚠️</Text>
-        <Text style={styles.error}>Failed to load actions</Text>
-        <Text style={styles.errorHint}>Check your connection and try again</Text>
-        <TouchableOpacity style={styles.retryBtn} onPress={() => refetch()}>
-          <Text style={styles.retryText}>Retry</Text>
-        </TouchableOpacity>
-      </View>
+      <StateView
+        icon="⚠️"
+        title="Failed to load actions"
+        hint="Check your connection and try again"
+        onRetry={() => refetch()}
+      />
     );
   }
 
   if (!data || data.length === 0) {
     return (
-      <View style={styles.center}>
-        <Text style={styles.emptyIcon}>✅</Text>
-        <Text style={styles.empty}>All caught up!</Text>
-        <Text style={styles.emptyHint}>No pending actions right now</Text>
-      </View>
+      <StateView
+        icon="✅"
+        title="All caught up!"
+        hint="No pending actions right now"
+      />
     );
   }
 
   const breachedCount = data.filter((a) => a.ageMinutes > a.slaMinutes).length;
+  const cards = data.map(mapPendingActionToCardModel);
 
   return (
     <View style={styles.container}>
-      {/* Summary header */}
       <View style={styles.summaryHeader}>
         <Text style={styles.summaryCount}>{data.length}</Text>
         <Text style={styles.summaryLabel}>pending items</Text>
@@ -62,9 +53,9 @@ export default function PendingActionsScreen() {
         )}
       </View>
       <FlatList
-        data={data}
-        keyExtractor={(i) => i.id}
-        renderItem={({ item }) => <OrderCard mode="admin" item={item} />}
+        data={cards}
+        keyExtractor={(c) => c.key}
+        renderItem={({ item }) => <OrderCard item={item} />}
         contentContainerStyle={styles.list}
       />
     </View>
@@ -73,28 +64,6 @@ export default function PendingActionsScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#f8fafc' },
-  center: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 24,
-    backgroundColor: '#f8fafc',
-  },
-  errorIcon: { fontSize: 32, marginBottom: 12 },
-  error: { color: '#dc2626', fontSize: 16, fontWeight: '600' },
-  errorHint: { color: '#94a3b8', fontSize: 13, marginTop: 4 },
-  retryBtn: {
-    marginTop: 16,
-    backgroundColor: '#0f766e',
-    paddingHorizontal: 24,
-    paddingVertical: 10,
-    borderRadius: 8,
-  },
-  retryText: { color: '#fff', fontWeight: '600', fontSize: 14 },
-  emptyIcon: { fontSize: 40, marginBottom: 12 },
-  empty: { color: '#1e293b', fontSize: 16, fontWeight: '600' },
-  emptyHint: { color: '#94a3b8', fontSize: 13, marginTop: 4 },
-  // Summary header
   summaryHeader: {
     flexDirection: 'row',
     alignItems: 'center',
