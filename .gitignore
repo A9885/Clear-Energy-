@@ -32,3 +32,5 @@ Thumbs.db
 # Misc
 *.log
 npm-debug.log*
+mock-api copy.json
+openapi copy.yaml
