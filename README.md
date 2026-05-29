@@ -64,7 +64,3 @@ I used AI tools (Claude, Codex) during this assignment:
 - **Shared package:** API client skeleton, type definitions, test cases
 - **Hand-edited by me:** mapper logic, OrderCard styling to match mockups, data shape analysis against openapi.yaml, metro monorepo path resolution
 - **Discarded:** first attempt that simplified all three entities into one shared base type — violated the spec
-
-## Time Spent
-
-~4 hours across two sessions.
