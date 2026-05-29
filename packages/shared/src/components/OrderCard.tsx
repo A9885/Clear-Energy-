@@ -6,32 +6,45 @@ interface OrderCardProps {
   item: CardModel;
 }
 
+/**
+ * A single reusable card component that renders any API entity
+ * mapped to a CardModel. This keeps the component "dumb" — all
+ * business-specific logic lives in the mapper functions.
+ */
 export function OrderCard({ item }: OrderCardProps) {
+  const highlightStyle = item.isHighlighted
+    ? { borderColor: item.badge.color, borderWidth: 2 }
+    : undefined;
+
   return (
-    <View style={styles.card}>
-      {/* Top row: leading indicator (optional) + title area + detail */}
+    <View style={[styles.card, highlightStyle]}>
+      {/* Row: leading indicator + content + detail */}
       <View style={styles.row}>
         {item.leadingIndicator && (
           <View style={[styles.seqBadge, { backgroundColor: item.leadingIndicator.color }]}>
             <Text style={styles.seqText}>{item.leadingIndicator.label}</Text>
           </View>
         )}
-        <View style={item.leadingIndicator ? styles.flex1 : styles.flex1NoMargin}>
-          <Text style={styles.title} numberOfLines={2}>{item.title}</Text>
+
+        <View style={item.leadingIndicator ? styles.contentWithLeading : styles.content}>
+          {/* subtitle sits above title (order ID, address, age) */}
           <Text style={styles.subtitle} numberOfLines={1}>{item.subtitle}</Text>
+          <Text style={styles.title} numberOfLines={2}>{item.title}</Text>
         </View>
+
         {item.detail !== '' && (
           <Text style={styles.detail}>{item.detail}</Text>
         )}
       </View>
 
-      {/* Badge row: status/priority badge + optional action chip */}
-      <View style={styles.badgeRow}>
-        <View style={[styles.badge, { backgroundColor: item.badge.color + '1A' }]}>
+      {/* Bottom row: badge + optional action */}
+      <View style={styles.bottomRow}>
+        <View style={[styles.badge, { backgroundColor: item.badge.color + '18' }]}>
           <Text style={[styles.badgeText, { color: item.badge.color }]}>
             {item.badge.label}
           </Text>
         </View>
+
         {item.actionBadge && (
           <View style={[styles.actionChip, { backgroundColor: item.actionBadge.color }]}>
             <Text style={styles.actionText}>{item.actionBadge.label}</Text>
@@ -39,9 +52,9 @@ export function OrderCard({ item }: OrderCardProps) {
         )}
       </View>
 
-      {/* Warning (SLA breach) */}
+      {/* SLA warning */}
       {item.warning && (
-        <Text style={styles.warning}>{item.warning}</Text>
+        <Text style={styles.warning}>⚠ {item.warning}</Text>
       )}
     </View>
   );
@@ -50,65 +63,71 @@ export function OrderCard({ item }: OrderCardProps) {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: '#ffffff',
-    borderRadius: 12,
-    padding: 16,
+    borderRadius: 16,
+    padding: 14,
     marginHorizontal: 16,
-    marginVertical: 6,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
+    marginVertical: 5,
+    borderWidth: 1,
+    borderColor: '#f1f5f9',
+    // subtle shadow for depth
+    shadowColor: '#64748b',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
     elevation: 2,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: 10,
   },
-  flex1: {
-    flex: 1,
-    marginLeft: 10,
-  },
-  flex1NoMargin: {
+  content: {
     flex: 1,
   },
-  title: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#1e293b',
-    marginBottom: 2,
+  contentWithLeading: {
+    flex: 1,
+    marginLeft: 12,
   },
   subtitle: {
-    fontSize: 13,
-    color: '#64748b',
+    fontSize: 11,
+    fontWeight: '600',
+    fontFamily: 'monospace',
+    color: '#94a3b8',
+    marginBottom: 2,
+    letterSpacing: 0.3,
   },
-  detail: {
+  title: {
     fontSize: 14,
     fontWeight: '700',
     color: '#0f172a',
-    marginLeft: 8,
+    lineHeight: 20,
   },
-  // Leading indicator (driver seq number)
+  detail: {
+    fontSize: 12,
+    fontWeight: '500',
+    color: '#64748b',
+    marginLeft: 10,
+  },
+  // Seq badge (driver)
   seqBadge: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
+    width: 34,
+    height: 34,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
   seqText: {
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: 14,
+    fontWeight: '800',
     color: '#ffffff',
   },
-  // Badge row
-  badgeRow: {
+  // Bottom row
+  bottomRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
   badge: {
-    alignSelf: 'flex-start',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 9999,
@@ -118,10 +137,9 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     textTransform: 'capitalize',
   },
-  // Action chip (admin)
   actionChip: {
     paddingHorizontal: 12,
-    paddingVertical: 5,
+    paddingVertical: 6,
     borderRadius: 8,
   },
   actionText: {
@@ -130,11 +148,10 @@ const styles = StyleSheet.create({
     color: '#ffffff',
     textTransform: 'capitalize',
   },
-  // Warning
   warning: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '600',
     color: '#dc2626',
-    marginTop: 6,
+    marginTop: 8,
   },
 });

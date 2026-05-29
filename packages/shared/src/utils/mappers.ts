@@ -1,13 +1,24 @@
 import type { Order, TripStop, PendingAction, CardModel } from '../types';
 import { formatPaise } from '../utils/formatPrice';
 
-// ── Status colours ──
+/*
+ * Each mapper normalises a different backend shape into a shared CardModel
+ * that OrderCard can render without knowing the source entity.
+ *
+ * Colour choices follow the reference mockups:
+ *   customer → emerald active, slate delivered, rose cancelled
+ *   driver   → seq-badge coloured by stop status
+ *   admin    → category-coloured IDs, priority chips
+ */
+
+// ── Order status ──
+
 const ORDER_STATUS_COLORS: Record<string, string> = {
   placed: '#6366f1',
   assigned: '#2563eb',
   out_for_delivery: '#0f766e',
-  delivered: '#16a34a',
-  cancelled: '#dc2626',
+  delivered: '#64748b',
+  cancelled: '#e11d48',
   returned: '#9333ea',
 };
 
@@ -20,12 +31,16 @@ const ORDER_STATUS_LABELS: Record<string, string> = {
   returned: 'Returned',
 };
 
+// ── Trip stop status ──
+
 const TRIP_STATUS_COLORS: Record<string, string> = {
-  pending: '#d97706',
+  pending: '#94a3b8',
   active: '#0f766e',
-  done: '#16a34a',
+  done: '#10b981',
   skipped: '#6b7280',
 };
+
+// ── Admin priority ──
 
 const PRIORITY_COLORS: Record<string, string> = {
   low: '#16a34a',
@@ -41,6 +56,8 @@ const PRIORITY_LABELS: Record<string, string> = {
   breached: '⚠ Breached',
 };
 
+// ── Admin category ──
+
 const CATEGORY_COLORS: Record<string, string> = {
   cash: '#059669',
   mi_empty: '#d97706',
@@ -52,18 +69,35 @@ const CATEGORY_COLORS: Record<string, string> = {
   kyc: '#e11d48',
 };
 
+// ── Helpers ──
+
+/** e.g. "2026-05-23T03:42:00Z" → "23 May" */
+function formatRelativeDate(iso: string): string {
+  const d = new Date(iso);
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${d.getDate()} ${months[d.getMonth()] ?? ''}`;
+}
+
+function formatAge(minutes: number): string {
+  if (minutes >= 1440) return `${Math.floor(minutes / 60)}h`;
+  if (minutes >= 60) return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+  return `${minutes}m`;
+}
+
 // ── Mappers ──
 
 export function mapOrderToCardModel(order: Order): CardModel {
   return {
     key: order.id,
     title: order.sku.name,
-    subtitle: order.customerName,
+    subtitle: order.id,
     badge: {
       label: ORDER_STATUS_LABELS[order.status] ?? order.status,
       color: ORDER_STATUS_COLORS[order.status] ?? '#6b7280',
     },
-    detail: formatPaise(order.amountPaise),
+    detail: formatRelativeDate(order.placedAt),
+    // highlight active orders
+    isHighlighted: order.status === 'out_for_delivery',
   };
 }
 
@@ -81,23 +115,18 @@ export function mapTripToCardModel(stop: TripStop): CardModel {
       label: stop.status === 'done' ? '✓' : String(stop.seq),
       color: TRIP_STATUS_COLORS[stop.status] ?? '#6b7280',
     },
+    // active stop gets a highlighted border per mockup
+    isHighlighted: stop.status === 'active',
   };
 }
 
-function formatAge(minutes: number): string {
-  if (minutes >= 60) {
-    return `${Math.floor(minutes / 60)}h ${minutes % 60}m ago`;
-  }
-  return `${minutes}m ago`;
-}
-
 export function mapPendingActionToCardModel(action: PendingAction): CardModel {
-  const isBreached = action.ageMinutes > action.slaMinutes;
+  const breached = action.ageMinutes > action.slaMinutes;
 
   return {
     key: action.id,
     title: action.summary,
-    subtitle: formatAge(action.ageMinutes),
+    subtitle: `${formatAge(action.ageMinutes)} ago`,
     badge: {
       label: PRIORITY_LABELS[action.priority] ?? action.priority,
       color: PRIORITY_COLORS[action.priority] ?? '#6b7280',
@@ -107,6 +136,7 @@ export function mapPendingActionToCardModel(action: PendingAction): CardModel {
       label: action.action,
       color: CATEGORY_COLORS[action.category] ?? '#0f766e',
     },
-    warning: isBreached ? '⚠ SLA breached' : undefined,
+    warning: breached ? `SLA breached (${formatAge(action.ageMinutes)} / ${formatAge(action.slaMinutes)})` : undefined,
+    isHighlighted: breached,
   };
 }

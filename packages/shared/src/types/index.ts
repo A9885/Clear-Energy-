@@ -86,7 +86,7 @@ export interface CardModel {
   title: string;
   subtitle: string;
   badge: BadgeConfig;
-  /** Right-side detail: formatted price, ETA, age, etc. */
+  /** Right-side detail: date, ETA, ID, etc. */
   detail: string;
   /** Optional secondary badge (action chip for admin) */
   actionBadge?: BadgeConfig;
@@ -94,4 +94,6 @@ export interface CardModel {
   warning?: string;
   /** Optional leading indicator (sequence number for driver) */
   leadingIndicator?: { label: string; color: string };
+  /** Highlight border (active stop, out-for-delivery, breached SLA) */
+  isHighlighted?: boolean;
 }
